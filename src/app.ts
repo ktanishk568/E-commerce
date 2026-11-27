@@ -1,6 +1,5 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
-import helmet from 'helmet';
 import { PostgresDatabase } from './db/pool.js';
 import type { Database } from './db/types.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
@@ -109,7 +108,13 @@ const API_DOCS_HTML = `<!doctype html>
 export function createApp(db: Database = new PostgresDatabase()): Express {
   const app = express();
 
-  app.use(helmet());
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    next();
+  });
   app.use(cors());
   app.use(express.json({ limit: '1mb' }));
 
